@@ -1,0 +1,232 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>The Last Days</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;900&family=Rock+Salt&family=Special+Elite&display=swap">
+<style>
+/* Layout: one dark cell, top to bottom: barred window, countdown, tally wall, escape glimpse. Single dark look on purpose. */
+:root{color-scheme:dark;--void:#050506;--stone:#121214;--chalk:#c9c2b2;--ash:#9a958a;--rust:#a8442a;--dawn:#ffd08a;
+--num:'Big Shoulders Stencil Display',Impact,sans-serif;--hand:'Rock Salt',cursive;--type:'Special Elite','Courier New',monospace}
+body{background:var(--void);color:var(--chalk);font-family:var(--type);line-height:1.6;overflow-x:hidden}
+#wall,#torch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#wall{z-index:0;opacity:.55}
+#torch{z-index:3;background:radial-gradient(circle at var(--x,50%) var(--y,35%),transparent 0,transparent 140px,rgba(0,0,0,.42) 560px);animation:flicker 5s infinite}
+@keyframes flicker{0%,100%,44%,48%{opacity:1}45%{opacity:.7}46%{opacity:.95}47%{opacity:.65}}
+main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+.cell{font-size:.8rem;letter-spacing:.3em;color:var(--ash);text-transform:uppercase}
+h1{font-family:var(--hand);font-weight:400;font-size:clamp(1.3rem,4.6vw,2.2rem);line-height:2;margin:8px 0 14px;text-wrap:balance;text-shadow:0 2px 0 #000}
+#sky{display:block;width:min(100%,440px);aspect-ratio:4/4.4;margin:0 auto}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:640px;margin:8px auto 0;font-variant-numeric:tabular-nums}
+.u{background:linear-gradient(#17171a,#0a0a0b);border:1px solid #2a2a2e;padding:8px 0 10px;box-shadow:inset 0 0 24px #000,0 10px 30px #000}
+.u b{display:block;font-family:var(--num);font-weight:900;font-size:clamp(2.4rem,11vw,5.4rem);line-height:1;color:#e8e1d0}
+.u span{font-size:.7rem;letter-spacing:.2em;color:var(--ash);text-transform:uppercase}
+#sec{color:var(--rust);display:inline-block}
+#sec.beat{animation:beat .5s ease-out}
+@keyframes beat{0%{transform:scale(1.14);text-shadow:0 0 28px var(--rust)}100%{transform:scale(1)}}
+.until{margin:14px 0 0;color:var(--ash)}
+h2{font-family:var(--hand);font-weight:400;font-size:1.15rem;margin:64px 0 6px;line-height:2}
+#tally{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 26px;margin:20px 0 12px}
+#tally svg{width:112px;height:90px;overflow:visible}
+.day{cursor:pointer;outline:none}
+.day .hit{stroke:transparent;stroke-width:13}
+.day .ghost{stroke:#fff;stroke-opacity:.22;stroke-width:2;stroke-dasharray:3 5}
+.day .cut{stroke:var(--chalk);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(1px 2px 0 #000)}
+.day .now{stroke:var(--rust);animation:throb 1.6s ease-in-out infinite}
+@keyframes throb{50%{stroke:var(--dawn);filter:drop-shadow(0 0 6px var(--rust))}}
+.day:hover .ghost,.day:focus-visible .ghost{stroke:var(--dawn);stroke-opacity:1}
+#info{min-height:1.6em;color:var(--dawn);margin:0}
+.bar{height:6px;background:#1c1c1f;margin:22px auto 8px;max-width:520px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rust),var(--dawn));box-shadow:0 0 14px var(--dawn)}
+.ends{display:flex;justify-content:space-between;gap:12px;max-width:520px;margin:0 auto;font-size:.75rem;color:var(--ash)}
+blockquote{font-family:var(--hand);font-size:.95rem;line-height:2.4;max-width:560px;margin:56px auto 0;color:#b4ad9d;transform:rotate(-1.2deg)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:40px}
+button{font:1rem var(--type);color:var(--chalk);background:#0d0d0f;border:1px solid #4a4740;padding:14px 22px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:hover{border-color:var(--dawn)}
+button:focus-visible{outline:2px solid var(--dawn);outline-offset:3px}
+#hope{border-color:var(--dawn);color:var(--dawn);touch-action:none}
+#flood{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 28%,rgba(255,220,160,.42),rgba(255,150,70,.12) 45%,transparent 75%)}
+body.free #torch{display:none}
+@media (prefers-reduced-motion:reduce){#torch,#sec.beat,.day .now{animation:none}}
+</style>
+
+<canvas id="wall" aria-hidden="true"></canvas>
+<div id="flood"></div>
+<div id="torch"></div>
+<main>
+  <div class="cell">Cell 24 · Sentence ends 24.01.2027</div>
+  <h1 id="title">Every night, one line less between me and the sky</h1>
+  <canvas id="sky" role="img" aria-label="A barred prison window. The sky outside grows brighter as release day gets closer."></canvas>
+  <div class="clock" role="timer">
+    <div class="u"><b id="d">00</b><span>days</span></div>
+    <div class="u"><b id="h">00</b><span>hours</span></div>
+    <div class="u"><b id="m">00</b><span>minutes</span></div>
+    <div class="u"><b><em id="sec" style="font-style:normal">00</em></b><span>seconds</span></div>
+  </div>
+  <p class="until" id="until">until the door opens · 24 January 2027, 00:00</p>
+
+  <h2>The wall remembers</h2>
+  <p id="count" style="margin:0"></p>
+  <div id="tally"></div>
+  <p id="info" aria-live="polite">Touch a line to see its day.</p>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="ends"><span>1 Dec · darkness</span><span id="pct"></span><span>24 Jan · liberty</span></div>
+
+  <blockquote id="quote"></blockquote>
+  <div class="acts">
+    <button id="hope">Hold to see liberty</button>
+    <button id="snd" aria-pressed="false">Sound: off</button>
+  </div>
+</main>
+
+<script>
+const START=new Date(2026,11,1), END=new Date(2027,0,24), TOTAL=54, DAY=864e5;
+const $=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const clamp=v=>Math.max(0,Math.min(1,v));
+const dateOf=i=>new Date(2026,11,1+i);
+const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const dayIndex=n=>{const t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((t-START)/DAY)};
+
+/* stone wall */
+function drawWall(){
+  const c=$('wall'),w=c.width=innerWidth,h=c.height=innerHeight,g=c.getContext('2d');seed=11;
+  g.fillStyle='#0b0b0c';g.fillRect(0,0,w,h);
+  for(let y=0,r=0;y<h;y+=62,r++)for(let x=-(r%2)*70;x<w;){const bw=100+rnd()*80,v=14+rnd()*12|0;
+    g.fillStyle=`rgb(${v},${v},${v+2})`;g.fillRect(x+3,y+3,bw-6,56);x+=bw}
+  for(let i=0;i<w*h/90;i++){g.fillStyle=rnd()>.5?'rgba(255,255,255,.045)':'rgba(0,0,0,.4)';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}
+}
+
+/* tally wall: 54 days, groups of five */
+const NS='http://www.w3.org/2000/svg', marks=[];
+(function(){seed=23;
+  for(let i=0;i<TOTAL;i++){
+    if(i%5===0){var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 112 90');$('tally').appendChild(s)}
+    const k=i%5, j=()=>(rnd()-.5)*7;
+    const p=k<4?[18+k*24+j(),10+j(),18+k*24+j(),78+j()]:[4+j(),64+j(),106+j(),22+j()];
+    const g=document.createElementNS(NS,'g');g.setAttribute('class','day');g.setAttribute('tabindex','0');g.setAttribute('role','button');
+    const line=c=>{const l=document.createElementNS(NS,'line');['x1','y1','x2','y2'].forEach((a,n)=>l.setAttribute(a,p[n]));l.setAttribute('class',c);g.appendChild(l);return l};
+    line('ghost');const cut=line('cut');line('hit');
+    const show=()=>{const t=dayIndex(new Date()),st=i<t?'survived':i===t?'being carved right now':`${i-t} day${i-t>1?'s':''} ahead`;
+      $('info').textContent=`Day ${i+1} · ${fmt(dateOf(i))} · ${st}`};
+    g.setAttribute('aria-label',`Day ${i+1}, ${fmt(dateOf(i))}`);
+    ['click','focus','pointerenter'].forEach(e=>g.addEventListener(e,show));
+    s.appendChild(g);marks.push({cut,p});
+  }
+})();
+function carve(now){
+  const t=dayIndex(now);
+  const frac=(now-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/DAY;
+  marks.forEach(({cut,p},i)=>{
+    const f=i<t?1:i===t?Math.max(.06,frac):0;
+    cut.style.display=f?'':'none';
+    cut.setAttribute('x2',p[0]+(p[2]-p[0])*f);cut.setAttribute('y2',p[1]+(p[3]-p[1])*f);
+    cut.classList.toggle('now',i===t);
+  });
+}
+
+const QUOTES=["They locked the door. They could not lock the morning.",
+"Count the days, but do not let the days count you out.",
+"The night is long. It is not endless.",
+"Behind these bars, I am already walking home.",
+"One more line on the wall. One less between us.",
+"The smallest window still holds the whole sky.",
+"Hold on. The key is made of time, and time is moving."];
+
+/* the window */
+const cv=$('sky'),cx=cv.getContext('2d');
+const W=400,H=440;
+const stars=Array.from({length:70},()=>[60+rnd()*280,30+rnd()*260,rnd()*1.4+.3,rnd()*6]);
+const dust=Array.from({length:60},()=>[rnd(),rnd(),rnd()*1.5+.4,rnd()*.05+.01]);
+function arch(c){c.beginPath();c.moveTo(80,340);c.lineTo(80,160);c.arc(200,160,120,Math.PI,0);c.lineTo(320,340);c.closePath()}
+const mix=(a,b,t)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*t|0)})`;
+function drawSky(light,open,t){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),pw=Math.round(r.width*dpr);
+  if(cv.width!==pw){cv.width=pw;cv.height=Math.round(pw*H/W)}
+  cx.setTransform(cv.width/W,0,0,cv.height/H,0,0);cx.clearRect(0,0,W,H);
+  /* stone frame */
+  cx.save();cx.shadowColor='#000';cx.shadowBlur=26;cx.lineWidth=30;cx.strokeStyle='#1d1c1e';arch(cx);cx.stroke();cx.restore();
+  cx.lineWidth=2;cx.strokeStyle='#050505';
+  for(let a=0;a<=8;a++){const q=Math.PI+a*Math.PI/8;cx.beginPath();cx.moveTo(200+Math.cos(q)*120,160+Math.sin(q)*120);cx.lineTo(200+Math.cos(q)*136,160+Math.sin(q)*136);cx.stroke()}
+  cx.save();arch(cx);cx.clip();
+  const sky=cx.createLinearGradient(0,40,0,340);
+  sky.addColorStop(0,mix([4,7,18],[70,120,180],light));
+  sky.addColorStop(.6,mix([12,18,36],[235,150,110],light));
+  sky.addColorStop(1,mix([30,24,38],[255,224,160],light));
+  cx.fillStyle=sky;cx.fillRect(0,0,W,H);
+  stars.forEach(([x,y,s,ph])=>{cx.globalAlpha=(1-light)*(.45+.4*Math.sin(t/700+ph));cx.fillStyle='#fff';cx.fillRect(x,y,s,s)});
+  cx.globalAlpha=1-light;cx.fillStyle='#d9dce6';cx.beginPath();cx.arc(255,105,17,0,7);cx.fill();
+  cx.fillStyle=mix([4,7,18],[70,120,180],light);cx.beginPath();cx.arc(264,99,16,0,7);cx.fill();cx.globalAlpha=1;
+  /* rising sun */
+  const sy=390-light*135,glow=cx.createRadialGradient(200,sy,4,200,sy,190);
+  glow.addColorStop(0,`rgba(255,236,190,${.25+.75*light})`);glow.addColorStop(1,'rgba(255,160,80,0)');
+  cx.fillStyle=glow;cx.fillRect(0,0,W,H);
+  cx.fillStyle=`rgba(255,244,214,${light})`;cx.beginPath();cx.arc(200,sy,32,0,7);cx.fill();
+  /* far hills */
+  cx.fillStyle=mix([5,6,10],[70,48,52],light);cx.beginPath();cx.moveTo(60,340);cx.lineTo(60,296);cx.quadraticCurveTo(130,252,200,296);cx.quadraticCurveTo(270,330,345,270);cx.lineTo(345,340);cx.fill();
+  /* birds, free */
+  cx.strokeStyle=mix([150,155,175],[25,16,20],light);cx.lineWidth=2;cx.lineCap='round';
+  [[0,150,1],[-34,168,.7],[-58,140,.55]].forEach(([o,y,s],i)=>{
+    const x=((t/(calm?1e9:38)+o+230)%420),f=Math.sin(t/150+i*2)*6*s,yy=y+Math.sin(t/900+i)*8;
+    cx.beginPath();cx.moveTo(x-12*s,yy-f);cx.quadraticCurveTo(x-5*s,yy-5*s,x,yy);cx.quadraticCurveTo(x+5*s,yy-5*s,x+12*s,yy-f);cx.stroke()});
+  /* bars slide apart when open */
+  const bar=(x,y,w,h,vert)=>{const g=vert?cx.createLinearGradient(x,0,x+w,0):cx.createLinearGradient(0,y,0,y+h);
+    g.addColorStop(0,'#000');g.addColorStop(.35,mix([52,50,52],[110,80,60],light));g.addColorStop(1,'#050505');cx.fillStyle=g;cx.fillRect(x,y,w,h)};
+  cx.globalAlpha=1-open*.9;
+  [122,161,200,239,278].forEach((x,i)=>bar(x-6+(x<200?-1:x>200?1:(i%2?1:-1))*open*150,30,12,320,true));
+  bar(75,170-open*200,250,11,false);bar(75,262+open*140,250,11,false);
+  cx.globalAlpha=1;cx.restore();
+  /* sill, light shaft, dust */
+  cx.fillStyle='#232225';cx.fillRect(56,340,288,18);cx.fillStyle='#0c0c0d';cx.fillRect(66,358,268,8);
+  const beam=cx.createLinearGradient(0,340,0,440);
+  beam.addColorStop(0,`rgba(255,208,138,${.08+.35*light})`);beam.addColorStop(1,'rgba(255,208,138,0)');
+  cx.fillStyle=beam;cx.beginPath();cx.moveTo(95,358);cx.lineTo(305,358);cx.lineTo(390,440);cx.lineTo(10,440);cx.fill();
+  dust.forEach(([x,y,s,v])=>{const yy=(y+(calm?0:t*v/4000))%1;cx.fillStyle=`rgba(255,225,175,${(.15+.5*light)*(1-yy)})`;cx.fillRect(60+x*280+Math.sin(t/1200+y*20)*7,200+yy*235,s,s)});
+}
+
+/* sound: heartbeat each second, made in the browser */
+let ac=null,sound=false;
+function thump(at,vol){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(85,at);o.frequency.exponentialRampToValueAtTime(38,at+.18);
+  g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.001,at+.22);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.25)}
+$('snd').onclick=()=>{sound=!sound;if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}
+  $('snd').textContent='Sound: '+(sound?'heartbeat':'off');$('snd').setAttribute('aria-pressed',sound)};
+
+let holding=false,glimpse=0,wasFree=false,lastSec=-1;
+function tick(){
+  const now=new Date(),left=Math.max(0,END-now),s=Math.floor(left/1000);
+  if(s===lastSec&&left>0)return;lastSec=s;
+  const p2=n=>String(n).padStart(2,'0');
+  $('d').textContent=p2(s/86400|0);$('h').textContent=p2((s/3600|0)%24);$('m').textContent=p2((s/60|0)%60);
+  const e=$('sec');e.textContent=p2(s%60);e.classList.remove('beat');void e.offsetWidth;if(left)e.classList.add('beat');
+  if(sound&&ac&&left){thump(ac.currentTime,.5);thump(ac.currentTime+.24,.3)}
+  carve(now);
+  const t=dayIndex(now),done=Math.max(0,Math.min(TOTAL,t)),pct=clamp((now-START)/(END-START))*100;
+  $('count').textContent=left?`${done} of ${TOTAL} days survived. ${TOTAL-done} lines left, counting today.`:`All ${TOTAL} days survived.`;
+  $('fill').style.width=pct+'%';$('pct').textContent=pct.toFixed(2)+'% served';
+  $('quote').textContent=left?`“${QUOTES[Math.max(0,t)%QUOTES.length]}”`:'“I counted every day. Now I stop counting and start living.”';
+  document.title=left?'The Last Days':'Free';
+  if(!left&&!wasFree){wasFree=true;document.body.classList.add('free');$('title').textContent='The door is open. You are free.';$('until').textContent='24 January 2027 has come.';$('hope').hidden=true}
+}
+
+const hope=$('hope');
+const hold=v=>{holding=v;hope.textContent=v?'Breathe… this is waiting for you':'Hold to see liberty'};
+hope.addEventListener('pointerdown',e=>{try{hope.setPointerCapture(e.pointerId)}catch(_){}hold(true)});
+['pointerup','pointercancel','lostpointercapture','blur'].forEach(n=>hope.addEventListener(n,()=>hold(false)));
+hope.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hold(true)}});
+hope.addEventListener('keyup',()=>hold(false));
+hope.addEventListener('contextmenu',e=>e.preventDefault());
+
+addEventListener('pointermove',e=>{$('torch').style.setProperty('--x',e.clientX+'px');$('torch').style.setProperty('--y',e.clientY+'px')});
+addEventListener('resize',drawWall);
+
+function frame(t){
+  const prog=clamp((Date.now()-START)/(END-START)),free=Date.now()>=END;
+  glimpse+=((holding||free?1:0)-glimpse)*(holding||free?.025:.12);
+  const light=clamp(.08+prog*.6+glimpse*(1-.08-prog*.6));
+  drawSky(light,glimpse,t);
+  $('flood').style.opacity=glimpse;$('torch').style.visibility=glimpse>.5?'hidden':'';
+  requestAnimationFrame(frame);
+}
+drawWall();tick();setInterval(tick,200);requestAnimationFrame(frame);
+</script>
+
+</body></html>
